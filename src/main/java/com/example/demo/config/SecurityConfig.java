@@ -61,7 +61,7 @@ public class SecurityConfig {
             .requestMatchers("/staff/**").hasRole("STAFF")
             .anyRequest().authenticated())
             // Không ép về trang chủ để giữ lại trang khách/nhân viên/quản trị mà người dùng vừa yêu cầu.
-            .formLogin(f -> f.loginPage("/login").usernameParameter("email").defaultSuccessUrl("/").permitAll())
+            .formLogin(f -> f.loginPage("/login").usernameParameter("email").defaultSuccessUrl("/", true).permitAll())
             .logout(l -> l.logoutSuccessUrl("/")).build();
     }
 }

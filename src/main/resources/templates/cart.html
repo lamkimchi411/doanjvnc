@@ -17,10 +17,10 @@
 <p th:if="${#lists.isEmpty(items)}" class="panel">Giỏ hàng trống. <a href="/collection">Chọn Việt phục</a></p>
 <section th:each="p,stat:${items}" class="panel cart-row">
  <img th:src="${productImages[p.id]}" class="h-24 w-20 object-cover" th:alt="${p.name}">
- <div class="cart-info"><small th:text="${'Sản phẩm '+stat.count}"></small><h2 th:text="${p.name}"></h2><small th:text="${p.barcode+' / '+p.size}"></small></div>
+ <div class="cart-info"><small th:text="${'Sản phẩm '+stat.count}"></small><h2 th:text="${p.name}"></h2><small th:text="${p.barcode+' / '+@displayLabels.vi(p.size)}"></small></div>
  <div class="cart-controls">
   <form th:action="@{/cart/replace/{id}(id=${p.id})}" method="post" class="cart-variant">
-   <label>Đổi bộ/biến thể<select name="replacement"><option th:each="v:${products}" th:value="${v.id}" th:text="${v.name+' / '+v.size+' / '+v.barcode}" th:selected="${v.id==p.id}"></option></select></label>
+   <label>Đổi bộ/biến thể<select name="replacement"><option th:each="v:${products}" th:value="${v.id}" th:text="${v.name+' / '+@displayLabels.vi(v.size)+' / '+v.barcode}" th:selected="${v.id==p.id}"></option></select></label>
    <button class="secondary">Cập nhật</button>
   </form>
   <form th:action="@{/cart/rent}" method="get"><input type="hidden" name="productIds" th:value="${p.id}"><button class="btn">Thuê</button></form>

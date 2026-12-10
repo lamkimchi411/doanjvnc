@@ -42,6 +42,9 @@
 .checkin-frame::before{top:-13px}
 .checkin-frame::after{bottom:-12px;transform:rotate(180deg);opacity:.45}
 .checkin-frame img,.checkin-empty{display:block;box-sizing:border-box;width:100%;height:244px;object-fit:cover;border:1px solid #d5c39f;background:#eee3cb}
+/* Ảnh chiếm toàn bộ khung, không hiển thị chú thích bên dưới. */
+.checkin-frame{padding:0}
+.checkin-frame img{height:320px;border:0;object-fit:cover}
 .checkin-frame figcaption{position:relative;min-height:68px;padding:16px 6px 12px;background:linear-gradient(110deg,#f9edcf,#fff9e9 48%,#eeddbb);color:#722e24;text-align:center;font:14px/1.5 Georgia,serif;overflow-wrap:anywhere;border:1px solid #c4a574;border-top:0}
 .checkin-frame figcaption::before{content:"";position:absolute;top:7px;left:35%;right:35%;height:1px;background:#b8955e}
 .checkin-empty{display:flex;flex-direction:column;justify-content:center;text-align:center;color:#97774b;font:14px/1.5 Georgia,serif;background:radial-gradient(ellipse,#fff9ea,#e9dabe)}

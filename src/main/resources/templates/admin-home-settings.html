@@ -23,8 +23,8 @@
     </section>
     <section class="panel" id="home-video">
       <h2>Video giữa trang chủ</h2>
-      <label>Link YouTube<input type="url" name="homeVideoUrl" th:value="${policy.homeVideoUrl}" maxlength="1000" placeholder="https://www.youtube.com/watch?v=..."></label>
-      <p>Video nằm dưới hero, trên mục Cảnh đẹp &amp; góc check-in. Nhận link YouTube, youtu.be, Shorts hoặc embed. Để trống để ẩn video, rồi bấm Lưu toàn bộ cài đặt trang chủ.</p>
+      <label>Liên kết YouTube<input type="url" name="homeVideoUrl" th:value="${policy.homeVideoUrl}" maxlength="1000" placeholder="https://www.youtube.com/watch?v=..."></label>
+      <p>Video nằm dưới ảnh bìa, trên mục Cảnh đẹp &amp; góc chụp ảnh. Hỗ trợ liên kết YouTube, youtu.be, video ngắn hoặc liên kết nhúng. Để trống để ẩn video, rồi bấm Lưu toàn bộ cài đặt trang chủ.</p>
     </section>
     <section class="panel">
       <h2>Ba khung ảnh ban ngày</h2>
@@ -42,7 +42,7 @@
       <div class="mb-4"><h2>Hình ảnh trang chủ</h2><p class="text-sm text-stone-500">Chỉ chọn ảnh mới tại vị trí cần thay đổi. Ảnh JPEG/PNG, tối đa 10 MB.</p></div>
       <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <article th:each="i : ${images}" class="overflow-hidden rounded-lg border border-[#b8955e]/30 bg-white">
-          <img th:src="${i.imageUrl}" class="h-44 w-full object-cover" th:alt="${i.title}">
+          <img th:src="${i.imageUrl}" class="h-44 w-full object-cover" th:alt="${@displayLabels.vi(i.title)}">
           <div class="p-4">
             <input type="hidden" name="slots" th:value="${i.slot}">
             <label>Tiêu đề ảnh<input name="imageTitles" th:value="${i.title}" required></label>
@@ -52,12 +52,12 @@
       </div>
     </section>
     <section class="panel">
-      <h2>6 ảnh cảnh đẹp / check-in</h2>
-      <p>Ảnh 1–3 ở bên trái, ảnh 4–6 ở bên phải. JPEG/PNG tối đa 10 MB/ảnh, tổng biểu mẫu tối đa 200 MB. Không chọn file mới sẽ giữ ảnh cũ.</p>
+      <h2>6 ảnh cảnh đẹp và góc chụp</h2>
+      <p>Ảnh 1–3 ở bên trái, ảnh 4–6 ở bên phải. JPEG/PNG tối đa 10 MB/ảnh, tổng biểu mẫu tối đa 200 MB. Không chọn tệp mới sẽ giữ ảnh cũ.</p>
       <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <article th:each="frame,stat:${checkinFrames}" th:id="${frame.slot}" class="rounded-lg border p-3">
           <h3 th:text="${(stat.index lt 3 ? 'Bên trái · ' : 'Bên phải · ') + 'Ảnh '+stat.count}"></h3>
-          <img th:if="${!#strings.isEmpty(frame.imageUrl)}" th:src="${frame.imageUrl}" th:alt="${frame.title}" class="h-44 w-full object-cover">
+          <img th:if="${!#strings.isEmpty(frame.imageUrl)}" th:src="${frame.imageUrl}" th:alt="${@displayLabels.vi(frame.title)}" class="h-44 w-full object-cover">
           <p th:if="${#strings.isEmpty(frame.imageUrl)}">Chưa có ảnh</p>
           <label>Phụ đề dưới ảnh<input name="checkinTitles" th:value="${frame.title}" maxlength="120" required></label>
           <small>Phụ đề hiển thị dưới ảnh trang chủ, tối đa 120 ký tự. Có thể sửa riêng mà không tải lại ảnh.</small>

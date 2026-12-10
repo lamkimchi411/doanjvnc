@@ -103,7 +103,7 @@ public class AdminController {
   var customer=customers.findById(id).orElseThrow();
   var updatedEmail=email.trim().toLowerCase(Locale.ROOT);
   if(!updatedEmail.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||fullName.isBlank()||phone.trim().length()>25)throw new IllegalArgumentException("Thông tin khách hàng không hợp lệ.");
-  if(customers.findByEmail(updatedEmail).filter(existing->!existing.getId().equals(id)).isPresent()||staff.findByEmail(updatedEmail).isPresent())throw new IllegalArgumentException("Email đã tồn tại.");
+  if(customers.findByEmail(updatedEmail).filter(existing->!existing.getId().equals(id)).isPresent()||staff.findByEmail(updatedEmail).isPresent())throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.");
   var previousEmail=customer.getEmail();
   if(!password.isBlank()&&password.length()<8)throw new IllegalArgumentException("Mật khẩu mới phải có ít nhất 8 ký tự.");
   customer.setEmail(updatedEmail);customer.setFullName(fullName.trim());customer.setPhone(phone.trim());

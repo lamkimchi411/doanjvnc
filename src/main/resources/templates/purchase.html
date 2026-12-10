@@ -9,7 +9,7 @@
     <h1>Xác nhận mua sản phẩm</h1>
     <div class="rounded border border-[#b8955e]/30 bg-[#fffaf0] p-4">
       <p class="font-semibold" th:text="${product.name}"></p>
-      <p class="text-sm text-stone-500" th:text="${product.category+' · '+product.size+' · Mã '+product.barcode}"></p>
+      <p class="text-sm text-stone-500" th:text="${product.category+' · '+@displayLabels.vi(product.size)+' · Mã '+product.barcode}"></p>
       <p class="mt-2 text-xl font-bold text-emerald-700" th:text="${#numbers.formatInteger(product.salePrice,1,'POINT')+'đ'}"></p>
     </div>
     <form th:action="@{/purchase/{id}(id=${product.id})}" method="post" class="mt-5">

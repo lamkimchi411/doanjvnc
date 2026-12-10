@@ -20,16 +20,16 @@ public class CheckinGallery {
  // Sáu vị trí độc lập với ảnh sản phẩm; đọc trang không tạo dữ liệu trong database.
  public List<SiteImage> frames(){
   return SLOTS.stream().map(slot->images.findBySlot(slot).orElseGet(()->SiteImage.builder()
-   .slot(slot).title("Góc check-in "+slot.substring(8)).imageUrl("").build())).toList();
+   .slot(slot).title("Góc chụp ảnh "+slot.substring(8)).imageUrl("").build())).toList();
  }
 
  @Transactional
  public void save(List<String> titles,List<MultipartFile> files,List<String> removed){
   if(titles==null&&files==null&&removed==null)return;
   if(titles==null||files==null||titles.size()!=6||files.size()!=6)
-   throw new IllegalArgumentException("Cần đủ 6 vị trí ảnh check-in.");
+   throw new IllegalArgumentException("Cần đủ 6 vị trí ảnh chụp.");
   var deletes=removed==null?Set.<String>of():new HashSet<>(removed);
-  if(!SLOTS.containsAll(deletes))throw new IllegalArgumentException("Vị trí ảnh check-in không hợp lệ.");
+  if(!SLOTS.containsAll(deletes))throw new IllegalArgumentException("Vị trí ảnh chụp không hợp lệ.");
   for(int i=0;i<6;i++){
    if(titles.get(i)==null||titles.get(i).isBlank()||titles.get(i).trim().length()>120)
     throw new IllegalArgumentException("Chú thích ảnh cần từ 1 đến 120 ký tự.");

@@ -32,6 +32,8 @@ class HomeCollectionTests {
   assertEquals(selected.subList(0,3),response.getModelAndView().getModel().get("dayProducts"));
   assertEquals(selected.subList(3,6),response.getModelAndView().getModel().get("nightProducts"));
   var html=response.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+  for(var label:List.of("TRANG CHỦ","BỘ SƯU TẬP","TÀI KHOẢN","GIỎ HÀNG","BỘ SƯU TẬP DI SẢN"))
+   assertTrue(html.contains(">"+label+"<"),label);
   for(var p:selected)assertTrue(html.contains(p.getImageUrl()),"Phải hiển thị ảnh được chọn");
   assertTrue(html.contains("data-home-collection=\"day\""));
   assertTrue(html.contains("data-home-collection=\"night\""));

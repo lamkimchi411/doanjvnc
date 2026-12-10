@@ -5,16 +5,16 @@
 
 <form th:action="@{/admin/product}" method="post" enctype="multipart/form-data" class="panel">
   <h1 th:text="${product.id != null ? 'Chỉnh sửa mã đồ #'+product.id : 'Thêm mã đồ Việt phục mới'}"></h1>
-  <p class="text-sm text-stone-500 mb-4">Mỗi lần tạo mới sẽ tự cấp một mã serial / QR riêng. Cùng mẫu nhưng hai bộ vật lý cần <strong>hai bản ghi riêng</strong>.</p>
+  <p class="text-sm text-stone-500 mb-4">Mỗi lần tạo mới sẽ tự cấp một số sê-ri / QR riêng. Cùng mẫu nhưng hai bộ vật lý cần <strong>hai bản ghi riêng</strong>.</p>
   <input name="id" type="hidden" th:value="${product.id}">
-  <label th:if="${product.id == null}">Số bộ vật lý cùng mẫu (mỗi bộ một serial riêng)<input name="quantity" type="number" min="1" max="100" value="1" required></label>
+  <label th:if="${product.id == null}">Số bộ vật lý cùng mẫu (mỗi bộ một số sê-ri riêng)<input name="quantity" type="number" min="1" max="100" value="1" required></label>
 
   <div class="grid md:grid-cols-3 gap-4">
-    <label class="md:col-span-2">Tên (ví dụ: Nhật Bình Đỏ — Size M)<input name="name" th:value="${product.name}" required placeholder="Nhật Bình Đỏ"></label>
+    <label class="md:col-span-2">Tên (ví dụ: Nhật Bình Đỏ — Kích cỡ M)<input name="name" th:value="${product.name}" required placeholder="Nhật Bình Đỏ"></label>
     <label>Danh mục<input name="category" th:value="${product.category}" required placeholder="Nhật Bình"></label>
-    <label>Size
+    <label>Kích cỡ
       <select name="size">
-        <option th:each="v:${ {'S','M','L','XL','FreeSize'} }" th:text="${v}" th:selected="${v==product.size}"></option>
+        <option th:each="v:${ {'S','M','L','XL','FreeSize'} }" th:value="${v}" th:text="${@displayLabels.vi(v)}" th:selected="${v==product.size}"></option>
       </select>
     </label>
     <label>Màu sắc<input name="color" th:value="${product.color}" required placeholder="Đỏ"></label>
@@ -43,10 +43,10 @@
 <div th:if="${product.id != null}" class="grid md:grid-cols-3 gap-4 mt-5">
   <!-- Thẻ định danh QR -->
   <div class="panel text-center">
-    <h2>🏷 Mã QR / Barcode</h2>
+    <h2>🏷 Mã QR / Mã vạch</h2>
     <p class="font-mono text-sm font-bold text-[#821f1c]" th:text="${product.barcode}"></p>
     <img th:src="@{/staff/label/{id}(id=${product.id})}" class="mx-auto my-3 h-40 w-40 border" alt="QR code">
-    <img th:src="@{/staff/barcode/{id}(id=${product.id})}" class="mx-auto my-2 h-10 w-full border object-fill" alt="Barcode">
+    <img th:src="@{/staff/barcode/{id}(id=${product.id})}" class="mx-auto my-2 h-10 w-full border object-fill" alt="Mã vạch">
     <a th:href="@{/staff/label/{id}(id=${product.id})}" target="_blank" class="btn text-xs">🖨 Mở tem để in</a>
     <p class="text-xs text-stone-400 mt-2">Dán tem lên nhãn áo để quét khi bàn giao / nhận trả</p>
   </div>
@@ -63,7 +63,7 @@
         <div class="text-xs text-teal-500 mt-1">Lượt giặt hấp</div>
       </div>
       <div class="bg-stone-50 rounded-lg p-3 text-center md:col-span-2">
-        <div class="text-lg font-bold" th:text="${product.stockStatus}"
+        <div class="text-lg font-bold" th:text="${@displayLabels.vi(product.stockStatus)}"
              th:classappend="${'AVAILABLE'.equals(product.stockStatus) ? ' text-green-600' :
                              ('RENTED'.equals(product.stockStatus) ? ' text-blue-600' :
                              ('WASHING'.equals(product.stockStatus) ? ' text-teal-600' :
@@ -73,7 +73,7 @@
       </div>
     </dl>
     <p class="text-xs text-stone-400 mt-3">Ngưỡng rà soát hiện tại: <span th:text="${policy.retirementRentalThreshold+' lượt thuê hoặc '+policy.retirementWashThreshold+' lượt giặt'}"></span>.</p>
-    <p th:if="${product.rentalCount >= policy.retirementRentalThreshold or product.washCount >= policy.retirementWashThreshold}" class="mt-2 text-sm text-orange-700 font-semibold">⚠ Mã đồ này đã đến ngưỡng rà soát thanh lý. Kiểm tra thực tế và chuyển trạng thái RETIRED nếu không còn đạt chất lượng.</p>
+    <p th:if="${product.rentalCount >= policy.retirementRentalThreshold or product.washCount >= policy.retirementWashThreshold}" class="mt-2 text-sm text-orange-700 font-semibold">⚠ Mã đồ này đã đến ngưỡng rà soát thanh lý. Kiểm tra thực tế và chuyển trạng thái Ngừng cho thuê nếu không còn đạt chất lượng.</p>
   </div>
 </div>
 
@@ -85,15 +85,15 @@
       <tr><th>Thời điểm</th><th>Trạng thái trước</th><th>→ Sau</th><th>Nhân viên</th><th>Ghi chú</th></tr>
       <tr th:each="e:${events}">
         <td th:text="${e.recordedAt}"></td>
-        <td><span class="text-stone-400" th:text="${e.previousStatus}"></span></td>
-        <td><span class="font-semibold" th:text="${e.nextStatus}"
+        <td><span class="text-stone-400" th:text="${@displayLabels.vi(e.previousStatus)}"></span></td>
+        <td><span class="font-semibold" th:text="${@displayLabels.vi(e.nextStatus)}"
                   th:classappend="${'AVAILABLE'.equals(e.nextStatus) ? ' text-green-600' :
                                   ('RENTED'.equals(e.nextStatus) ? ' text-blue-600' :
                                   ('WASHING'.equals(e.nextStatus) ? ' text-teal-600' :
                                   ('REPAIRING'.equals(e.nextStatus) ? ' text-orange-600' : ' text-red-500')))}">
         </span></td>
         <td th:text="${e.actor}"></td>
-        <td th:text="${e.note}"></td>
+        <td th:text="${@displayLabels.vi(e.note)}"></td>
       </tr>
     </table>
   </div>

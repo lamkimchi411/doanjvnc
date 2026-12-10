@@ -11,6 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
+// Mỗi lần thay ảnh tạo ID mới; không cần giữ bản sao byte[] để theo dõi chỉnh sửa.
+@org.hibernate.annotations.Immutable
 @Table(name = "uploaded_images")
 @Getter
 @Builder

@@ -9,7 +9,7 @@
     <h1>Xác nhận mua sản phẩm</h1>
     <div class="divide-y rounded border border-[#b8955e]/30 bg-[#fffaf0]">
       <div th:each="p, stat : ${items}" class="flex items-center justify-between gap-4 p-4">
-        <div><b th:text="${stat.count+'. '+p.name}"></b><p class="text-sm text-stone-500" th:text="${p.size+' · Mã '+p.barcode}"></p></div>
+        <div><b th:text="${stat.count+'. '+p.name}"></b><p class="text-sm text-stone-500" th:text="${@displayLabels.vi(p.size)+' · Mã '+p.barcode}"></p></div>
         <b class="whitespace-nowrap text-emerald-700" th:text="${#numbers.formatInteger(p.salePrice,1,'POINT')+'đ'}"></b>
       </div>
     </div>

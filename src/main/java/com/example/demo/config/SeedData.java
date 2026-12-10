@@ -41,7 +41,7 @@ public class SeedData {
    orders.save(RentalOrder.builder().customerEmail(customer.getEmail()).product(p).pickupDate(LocalDate.now().plusDays(7)).returnDate(LocalDate.now().plusDays(9)).fulfilment("PICKUP").paymentMethod("BANK").status("Đã cọc giữ lịch").rentalTotal(p.getDailyPrice()*3).depositTotal(p.getDepositAmount()).bookingDeposit(Math.round(p.getDailyPrice()*3*.30)).build());
   }
   if (siteImages.count() == 0) siteImages.saveAll(List.of(
-   SiteImage.builder().slot("hero-left").title("Nền hero trái").imageUrl("https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=1800&q=85").build(),
+   SiteImage.builder().slot("hero-left").title("Ảnh nền bên trái").imageUrl("https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=1800&q=85").build(),
    SiteImage.builder().slot("collection-one").title("Ô bộ sưu tập 01").imageUrl("https://images.unsplash.com/photo-1596704017254-9b121068fb31?auto=format&fit=crop&w=900&q=80").build(),
    SiteImage.builder().slot("collection-two").title("Ô bộ sưu tập 02").imageUrl("https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=80").build(),
    SiteImage.builder().slot("right-top").title("Ô cột phải phía trên").imageUrl("https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80").build(),

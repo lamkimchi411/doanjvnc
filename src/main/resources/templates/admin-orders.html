@@ -41,7 +41,7 @@
               <label class="text-xs">Thanh toán<select name="payment"><option value="CASH" th:selected="${order.paymentMethod=='CASH'}">Tiền mặt</option><option value="BANK" th:selected="${order.paymentMethod=='BANK'}">CK</option></select></label>
             </div>
             <label class="text-xs">Địa chỉ<input name="address" maxlength="300" th:value="${order.address}"></label>
-            <label class="text-xs">Voucher<input name="code" maxlength="50" th:value="${order.voucherCode}"></label>
+            <label class="text-xs">Mã giảm giá<input name="code" maxlength="50" th:value="${order.voucherCode}"></label>
             <button class="secondary w-full">💾 Lưu sửa đơn</button>
           </form>
           <form th:action="@{/admin/orders/{id}/delete(id=${order.id})}" method="post" class="mt-2">
@@ -50,7 +50,7 @@
         </details>
 
         <form th:if="${order.status == 'Đã cọc giữ lịch'}" th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="mt-2"><input type="hidden" name="status" value="Đang chuẩn bị đồ"><button class="secondary w-full">Chuyển sang chuẩn bị</button></form>
-        <small th:if="${order.status == 'Đang chuẩn bị đồ' or order.status == 'Đã lấy đồ / Đang mặc' or order.status == 'Đã trả đồ'}" class="mt-2 block">Bàn giao, nhận trả và hoàn cọc được xử lý tại POS.</small>
+        <small th:if="${order.status == 'Đang chuẩn bị đồ' or order.status == 'Đã lấy đồ / Đang mặc' or order.status == 'Đã trả đồ'}" class="mt-2 block">Bàn giao, nhận trả và hoàn cọc được xử lý tại quầy.</small>
       </td></tr></tbody>
     </table>
     <p th:if="${#lists.isEmpty(rentalOrders)}">Chưa có đơn thuê.</p>

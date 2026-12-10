@@ -89,7 +89,7 @@ public class Operations {
    require(rent>=promotion.getMinimumRent(),"Đơn chưa đạt mức tối thiểu của mã giảm giá.");
    List<String> categories=new ArrayList<>(selected.stream().map(p->p.isAccessory()?"Phụ kiện":p.getCategory()).toList());
    for(String category:Objects.toString(promotion.getRequiredCategories(),"").split(",")){
-    if(!category.isBlank())require(categories.remove(category.trim()),"Chưa đủ thành phần combo: "+category);
+    if(!category.isBlank())require(categories.remove(category.trim()),"Chưa đủ thành phần gói ưu đãi: "+category);
    }
    discount=rent*promotion.getPercent()/100;
   }
@@ -111,7 +111,7 @@ public class Operations {
    var promotion=em.find(Promotion.class,code.trim().toUpperCase());require(promotion!=null,"Mã giảm giá không tồn tại.");
    require(promotion.isActive()&&!LocalDate.now().isBefore(promotion.getStartDate())&&!LocalDate.now().isAfter(promotion.getEndDate()),"Mã giảm giá ngoài thời hạn.");
    require(promotion.getUsageLimit()==0||promotion.getUsedCount()<promotion.getUsageLimit(),"Mã đã hết lượt.");require(rent>=promotion.getMinimumRent(),"Đơn chưa đạt mức tối thiểu của mã giảm giá.");
-   List<String> categories=new ArrayList<>(selected.stream().map(p->p.isAccessory()?"Phụ kiện":p.getCategory()).toList());for(String category:Objects.toString(promotion.getRequiredCategories(),"").split(","))if(!category.isBlank())require(categories.remove(category.trim()),"Chưa đủ thành phần combo: "+category);
+   List<String> categories=new ArrayList<>(selected.stream().map(p->p.isAccessory()?"Phụ kiện":p.getCategory()).toList());for(String category:Objects.toString(promotion.getRequiredCategories(),"").split(","))if(!category.isBlank())require(categories.remove(category.trim()),"Chưa đủ thành phần gói ưu đãi: "+category);
    discount=rent*promotion.getPercent()/100;
   }
   long shipping="DELIVERY".equals(fulfilment)?policy.getShippingEachWay()*2:0;long security=selected.stream().mapToLong(Product::getDepositAmount).sum();long booking=full?security:(rent-discount)*policy.getBookingPercent()/100;
@@ -203,7 +203,7 @@ public class Operations {
  private void confirmPending(RentalOrder o,String method,String reference,String actor){
   if(o.getVoucherCode()!=null&&!o.getVoucherCode().isBlank()){
    var promo=em.find(Promotion.class,o.getVoucherCode().trim().toUpperCase(),LockModeType.PESSIMISTIC_WRITE);
-   require(promo!=null&&(promo.getUsageLimit()==0||promo.getUsedCount()<promo.getUsageLimit()),"Combo đã hết lượt; tạo lại đơn với mã khác.");
+   require(promo!=null&&(promo.getUsageLimit()==0||promo.getUsedCount()<promo.getUsageLimit()),"Gói ưu đãi đã hết lượt; tạo lại đơn với mã khác.");
    promo.setUsedCount(promo.getUsedCount()+1);
   }
   boolean security="PREPAY_SECURITY".equals(o.getCollateralType());
@@ -236,7 +236,7 @@ public class Operations {
    case RESERVED -> confirm(id,method,reference,actor);
    case PREPARING -> prepare(id);
    case CANCELLED -> cancel(id,actor,true);
-   default -> throw new IllegalArgumentException("Trạng thái này phải được xử lý theo quy trình bàn giao, nhận trả hoặc hoàn cọc tại POS.");
+   default -> throw new IllegalArgumentException("Trạng thái này phải được xử lý theo quy trình bàn giao, nhận trả hoặc hoàn cọc tại quầy.");
   }
  }
  @Transactional public void cancel(Long id,String email,boolean staff){

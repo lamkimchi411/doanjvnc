@@ -32,6 +32,43 @@ class CheckinGalleryTests {
  @Autowired SiteImageRepository images;
  @Autowired CheckinGallery gallery;
  @Autowired com.example.demo.repository.PolicyRepository policies;
+ @Autowired com.example.demo.repository.UploadedImageRepository uploadedImages;
+ @Test
+ @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+ void invalidLastImageRollsBackEarlierFlushedImages() throws Exception {
+  long before = uploadedImages.count();
+  var urls = gallery.frames().stream().map(frame -> frame.getImageUrl()).toList();
+  var request = multipart("/admin/home-settings");
+  for (int i = 1; i <= 6; i++) {
+   request.file(new MockMultipartFile("checkinFiles", "g" + i + ".png", "image/png", i == 6 ? new byte[]{1, 2, 3} : png()));
+   request.param("checkinTitles", "Góc check-in " + i);
+  }
+  request.param("homeTitle", "Cổ Việt Lâu").param("homeSubtitle", "Di sản")
+   .param("storeAddress", "Huế").param("storePhone", "0901234567")
+   .param("storeMapUrl", "https://maps.google.com").param("storeSocialUrl", "https://facebook.com");
+  mvc.perform(request.with(user("admin").roles("ADMIN")).with(csrf())).andExpect(status().isBadRequest());
+  assertEquals(before, uploadedImages.count());
+  assertEquals(urls, gallery.frames().stream().map(frame -> frame.getImageUrl()).toList());
+ }
+ @Test
+ @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+ void sixLargeImagesCommitAndCanBeReadAfterRequest() throws Exception {
+  // Không dùng transaction bao ngoài test: phải commit thật trước khi tải ảnh ở request kế tiếp.
+  byte[] content = Arrays.copyOf(png(), 9 * 1024 * 1024 + 512 * 1024);
+  var request = multipart("/admin/home-settings");
+  for (int i = 1; i <= 6; i++) {
+   request.file(new MockMultipartFile("checkinFiles", "g" + i + ".png", "image/png", content));
+   request.param("checkinTitles", "Góc check-in " + i);
+  }
+  request.param("homeTitle", "Cổ Việt Lâu").param("homeSubtitle", "Di sản")
+   .param("storeAddress", "Huế").param("storePhone", "0901234567")
+   .param("storeMapUrl", "https://maps.google.com").param("storeSocialUrl", "https://facebook.com");
+  mvc.perform(request.with(user("admin").roles("ADMIN")).with(csrf()))
+   .andExpect(redirectedUrl("/admin/home-settings?success"));
+  for (var frame : gallery.frames()) {
+   mvc.perform(get(frame.getImageUrl())).andExpect(status().isOk()).andExpect(content().bytes(content));
+  }
+ }
  MockMvc mvc;
  @BeforeEach void setup(){mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();}
  byte[] png() throws Exception {

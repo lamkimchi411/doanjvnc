@@ -36,11 +36,11 @@ public class ProductService {
         if(price<0||deposit<0||salePrice!=null&&salePrice<=0||quantity<1||quantity>100||id!=null&&quantity!=1)
             throw new IllegalArgumentException("Tên, danh mục, giá hoặc số lượng không hợp lệ (1–100; sửa một mã chỉ được số lượng 1).");
         if(!barcode.isBlank() && (quantity != 1 || !barcode.matches("[A-Z0-9][A-Z0-9._/-]{2,99}")))
-            throw new IllegalArgumentException("Mã QR/serial phải gồm 3–100 ký tự chữ, số, dấu chấm, gạch ngang, gạch dưới hoặc gạch chéo; chỉ nhập cho một mã đồ.");
+            throw new IllegalArgumentException("Mã QR/số sê-ri phải gồm 3–100 ký tự chữ, số, dấu chấm, gạch ngang, gạch dưới hoặc gạch chéo; chỉ nhập cho một mã đồ.");
         final String requestedBarcode=barcode;
         if(!requestedBarcode.isBlank()) products.findByBarcode(requestedBarcode)
             .filter(existing -> !existing.getId().equals(id))
-            .ifPresent(existing -> { throw new IllegalArgumentException("Mã QR/serial đã thuộc về một sản phẩm khác."); });
+            .ifPresent(existing -> { throw new IllegalArgumentException("Mã QR/số sê-ri đã thuộc về một sản phẩm khác."); });
         String url=storage.save(image);
         for(int i=0;i<quantity;i++) {
             Product p=id==null?new Product():products.findById(id).orElseThrow();
@@ -52,7 +52,7 @@ public class ProductService {
             products.save(p);
             if(id==null){
                 InventoryEvent event=new InventoryEvent();event.setProduct(p);event.setPreviousStatus("AVAILABLE");
-                event.setNextStatus("AVAILABLE");event.setRecordedAt(LocalDateTime.now());event.setNote("Nhập kho: cấp serial riêng");event.setActor("ADMIN");events.save(event);
+                event.setNextStatus("AVAILABLE");event.setRecordedAt(LocalDateTime.now());event.setNote("Nhập kho: cấp số sê-ri riêng");event.setActor("ADMIN");events.save(event);
             }
         }
     }

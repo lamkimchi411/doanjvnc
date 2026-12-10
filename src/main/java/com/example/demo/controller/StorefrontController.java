@@ -304,8 +304,8 @@ public class StorefrontController {
  @PostMapping({"/register","/staff/register"}) String signup(@RequestParam String email,@RequestParam String password,@RequestParam String fullName,
   @RequestParam(defaultValue="") String phone,HttpServletRequest r){
   email=email.trim().toLowerCase();
-  if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||password.length()<8||fullName.isBlank())throw new IllegalArgumentException("Nhập tên, email hợp lệ và mật khẩu ít nhất 8 ký tự.");
-  if(customers.findByEmail(email).isPresent()||staff.findByEmail(email).isPresent())throw new IllegalArgumentException("Email đã tồn tại.");
+  if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||password.length()<8||fullName.isBlank())throw new IllegalArgumentException("Nhập tên, tên đăng nhập hợp lệ và mật khẩu ít nhất 8 ký tự.");
+  if(customers.findByEmail(email).isPresent()||staff.findByEmail(email).isPresent())throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.");
   if(r.getRequestURI().startsWith("/staff")){
    staff.save(StaffAccount.builder().email(email).fullName(fullName).password(encoder.encode(password)).role("STAFF").enabled(false).build());
    return "redirect:/login?registered=staff";
