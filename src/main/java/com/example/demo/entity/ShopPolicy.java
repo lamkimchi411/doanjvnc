@@ -29,7 +29,7 @@ public class ShopPolicy {
  private String storeSocialUrl = "https://facebook.com";
  private String homeVideoUrl;
  // Bản ghi cũ chưa có cột video dùng link ban đầu; chuỗi rỗng nghĩa là admin đã ẩn video.
- public String getHomeVideoUrl(){return homeVideoUrl==null?"https://www.youtube.com/watch?v=cr2MgwPmtXs":homeVideoUrl;}
+ public String getHomeVideoUrl(){return homeVideoUrl==null||"https://www.youtube.com/watch?v=cr2MgwPmtXs".equals(homeVideoUrl)?"https://www.youtube.com/watch?v=K_AKHTgKzpY":homeVideoUrl;}
  @Column(length=200) private String dayCollectionProductIds = "";
  @Column(length=200) private String nightCollectionProductIds = "";
 }

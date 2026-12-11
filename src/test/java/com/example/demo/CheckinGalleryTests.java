@@ -138,7 +138,7 @@ class CheckinGalleryTests {
  }
  @Test void adminCanReplaceAndHideHomeVideo() throws Exception {
   var html=mvc.perform(get("/")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-  assertTrue(html.contains("https://www.youtube-nocookie.com/embed/cr2MgwPmtXs"));
+  assertTrue(html.contains("https://www.youtube-nocookie.com/embed/K_AKHTgKzpY"));
   assertTrue(html.indexOf("class=\"home-video\"")>html.indexOf("class=\"home-hero "));
   assertTrue(html.indexOf("class=\"home-video\"")<html.indexOf("class=\"checkin-gallery\""));
   mvc.perform(form(false).param("homeVideoUrl","https://youtu.be/abcdefghijk").with(user("admin").roles("ADMIN")).with(csrf()))
