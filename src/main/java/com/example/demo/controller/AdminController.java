@@ -58,6 +58,9 @@ public class AdminController {
    rentalCountByProduct.getOrDefault(p.getId(),0),soldCountByProduct.getOrDefault(p.getId(),0)))
    .filter(s -> s.rented()>0 || s.sold()>0).toList();
   m.addAttribute("productSalesStats",productSalesStats);
+  var inventorySummary=new LinkedHashMap<String,Long>();
+  allProducts.forEach(p -> inventorySummary.merge(p.getStockStatus(),1L,Long::sum));
+  m.addAttribute("inventorySummary",inventorySummary);
   m.addAttribute("from",from);m.addAttribute("to",to);m.addAttribute("products",allProducts);
   m.addAttribute("policy",policy);m.addAttribute("promotions",promotions.findAll());
   m.addAttribute("penalties",penalties.findAll());return "admin";

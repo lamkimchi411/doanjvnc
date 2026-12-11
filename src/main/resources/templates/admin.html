@@ -89,6 +89,22 @@
   </div>
 </section>
 
+<section class="panel">
+  <h2>📦 Tồn kho</h2>
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-5 mb-4">
+    <div class="rounded border border-green-200 bg-green-50 p-3 text-center"><b class="block text-2xl" th:text="${inventorySummary['AVAILABLE'] ?: 0}"></b><span>Sẵn sàng</span></div>
+    <div class="rounded border border-blue-200 bg-blue-50 p-3 text-center"><b class="block text-2xl" th:text="${inventorySummary['RENTED'] ?: 0}"></b><span>Đang thuê</span></div>
+    <div class="rounded border border-amber-200 bg-amber-50 p-3 text-center"><b class="block text-2xl" th:text="${inventorySummary['WASHING'] ?: 0}"></b><span>Đang giặt</span></div>
+    <div class="rounded border border-orange-200 bg-orange-50 p-3 text-center"><b class="block text-2xl" th:text="${inventorySummary['REPAIRING'] ?: 0}"></b><span>Đang sửa</span></div>
+    <div class="rounded border border-stone-200 bg-stone-50 p-3 text-center"><b class="block text-2xl" th:text="${inventorySummary['RETIRED'] ?: 0}"></b><span>Đã thanh lý</span></div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full"><thead><tr><th>Sản phẩm</th><th>Mã vạch</th><th>Danh mục</th><th>Trạng thái</th><th class="text-right">Lượt thuê</th><th class="text-right">Lượt giặt</th></tr></thead>
+      <tbody><tr th:each="p:${products}"><td th:text="${p.name}"></td><td th:text="${p.barcode}"></td><td th:text="${p.category}"></td><td th:text="${@displayLabels.vi(p.stockStatus)}"></td><td class="text-right" th:text="${p.rentalCount}"></td><td class="text-right" th:text="${p.washCount}"></td></tr></tbody>
+    </table>
+  </div>
+</section>
+
 <!-- Bảng giá & chính sách -->
 <form class="panel" th:action="@{/admin/policy}" method="post">
   <h2>⚙ Giá thuê, Đặt cọc và Tài khoản chuyển khoản</h2>
