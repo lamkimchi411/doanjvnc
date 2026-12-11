@@ -29,6 +29,7 @@ public class StorefrontController {
  private final ProductRepository products; private final CustomerRepository customers; private final StaffAccountRepository staff; private final PolicyRepository policies;
  private final RentalOrderRepository orders; private final SiteImageRepository images; private final OrderLineRepository lines;
  private final CartItemRepository cartItems;
+ private final CategoryRepository categories;
  private final CheckinGallery checkinGallery;
  private final MoneyRepository money;
  private final SaleInvoiceRepository saleInvoices; private final Operations ops; private final PurchaseService purchases; private final ImageStorage storage; private final BCryptPasswordEncoder encoder;
@@ -58,12 +59,20 @@ public class StorefrontController {
   var fallback=unique.stream().skip(fallbackOffset).limit(3).toList();
   return fallback.isEmpty()?unique.stream().limit(3).toList():fallback;
  }
- @GetMapping("/collection") String collection(@RequestParam(defaultValue="") String q,Model m){
+ @GetMapping({"/collection", "/collection/{id:[0-9]+}-{words}"})
+ String collection(@PathVariable(required=false) Long id, @PathVariable(required=false) String words,
+                   @RequestParam(defaultValue="") String q, Model m){
+  Category category=id==null ? null : categories.findById(id).orElseThrow(StorefrontController::missingCatalogItem);
+  if(category!=null && !category.getSlug().equals(id+"-"+words))
+   throw missingCatalogItem();
+  m.addAttribute("categories",categories.findAll());
+  m.addAttribute("selectedCategory",category);
   m.addAttribute("productImages",displayImages());
   var search=normalizedProductName(q);
   m.addAttribute("q",q.trim());
   m.addAttribute("products",uniqueCollectionProducts(products.findAll().stream()
    .filter(p->!"RETIRED".equals(p.getStockStatus()))
+   .filter(p->category==null || category.getName().equals(p.getCategory()))
    .filter(p->suggestionName(p).contains(search))));
   return "collection";
  }
@@ -92,9 +101,15 @@ public class StorefrontController {
   return java.text.Normalizer.normalize(Objects.toString(name,""),java.text.Normalizer.Form.NFC)
    .strip().replaceAll("(?U)\\s+"," ").toLowerCase(Locale.ROOT);
  }
- @GetMapping("/product/{id}") String product(@PathVariable Long id,Model m){
+ private static org.springframework.web.server.ResponseStatusException missingCatalogItem(){
+  return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+ }
+ @GetMapping({"/product/{id:[0-9]+}", "/product/{id:[0-9]+}-{words}"})
+ String product(@PathVariable Long id,@PathVariable(required=false) String words,Model m){
   m.addAttribute("productImages",displayImages());
-  var p=products.findById(id).orElseThrow();m.addAttribute("product",p);
+  var p=products.findById(id).orElseThrow(StorefrontController::missingCatalogItem);
+  if(words!=null && !p.getSlug().equals(id+"-"+words)) return "redirect:/product/"+p.getSlug();
+  m.addAttribute("product",p);
   // Mỗi tên mẫu chỉ có một thẻ gợi ý; không xóa hay gộp các mã hàng vật lý trong kho.
   // Ưu tiên mã đang sẵn sàng, rồi mã có ID nhỏ nhất để lựa chọn luôn ổn định.
   m.addAttribute("suggestions",uniqueCollectionProducts(products.findAll().stream().filter(Product::isAccessory)

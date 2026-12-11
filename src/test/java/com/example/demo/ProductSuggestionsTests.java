@@ -25,6 +25,18 @@ class ProductSuggestionsTests {
  @Autowired WebApplicationContext context;
  @Autowired ProductRepository products;
  @Autowired com.example.demo.repository.PolicyRepository policies;
+ @Autowired com.example.demo.repository.CategoryRepository categories;
+ @Test void publicCatalogSlugsResolveForGuests() throws Exception {
+  var category=categories.save(com.example.demo.entity.Category.builder().name("Đồ thử slug").build());
+  var item=accessory("Áo Đỏ thử slug","AVAILABLE",100);
+  item.setCategory(category.getName());
+  products.save(item);
+  var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+  assertEquals(item.getId()+"-ao-do-thu-slug",item.getSlug());
+  mvc.perform(get("/product/"+item.getSlug())).andExpect(status().isOk());
+  var page=mvc.perform(get("/collection/"+category.getSlug())).andExpect(status().isOk()).andReturn();
+  assertEquals(List.of(item),page.getModelAndView().getModel().get("products"));
+ }
  @Test void uploadedPhotoSurvivesRepresentativeChangeWithoutMutatingStock() throws Exception {
   var bytes=new java.io.ByteArrayOutputStream();
   javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,java.awt.image.BufferedImage.TYPE_INT_RGB),"png",bytes);
@@ -60,9 +72,9 @@ class ProductSuggestionsTests {
    assertFalse(shown.stream().anyMatch(p->p.getId().equals(duplicate.getId())));
    if(query.isEmpty())assertTrue(shown.stream().anyMatch(p->p.getId().equals(other.getId())));
    var html=result.getResponse().getContentAsString();
-   assertTrue(html.contains("/product/"+original.getId()+"\""));
+   assertTrue(html.contains("/product/"+original.getSlug()+"\""));
    assertTrue(html.contains("/cart/add/"+original.getId()+"\""));
-   assertFalse(html.contains("/product/"+duplicate.getId()+"\""));
+   assertFalse(html.contains("/product/"+duplicate.getSlug()+"\""));
    assertFalse(html.contains("/images/duplicate.png"));
   }
   assertEquals(count,products.count());

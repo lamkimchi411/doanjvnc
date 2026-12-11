@@ -23,4 +23,5 @@ public class Product {
     private int rentalCount;
     @Column(length = 1000) private String components;
     @Column(length = 1000) private String description;
+    public String getSlug() { return CatalogSlug.from(id, name); }
 }

@@ -53,7 +53,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
             .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
             .requestMatchers(payosWebhook).permitAll()
-            .requestMatchers("/staff/login", "/staff/register", "/login", "/register", "/", "/collection", "/product/**", "/css/**", "/js/**", "/images/**", "/uploads/**", "/error").permitAll()
+            .requestMatchers("/staff/login", "/staff/register", "/login", "/register", "/", "/collection", "/collection/*", "/product/**", "/css/**", "/js/**", "/images/**", "/uploads/**", "/error").permitAll()
             // Mọi thao tác với giỏ yêu cầu đăng nhập. Khi khách truy cập một trang GET
             // (giỏ, thuê hoặc mua), Spring Security lưu URL để trả họ về đúng trang sau đăng nhập.
             .requestMatchers("/cart/**").authenticated()
