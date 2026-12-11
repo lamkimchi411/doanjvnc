@@ -71,6 +71,24 @@
   </div>
 </div>
 
+<section class="panel">
+  <h2>📊 Sản phẩm đã thuê và đã bán</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th class="text-right">Lượt thuê</th><th class="text-right">Đã bán</th></tr></thead>
+      <tbody>
+        <tr th:each="stat:${productSalesStats}">
+          <td th:text="${stat.product.name}"></td>
+          <td th:text="${stat.product.category}"></td>
+          <td class="text-right" th:text="${stat.rented}"></td>
+          <td class="text-right" th:text="${stat.sold}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(productSalesStats)}"><td colspan="4">Chưa có dữ liệu thuê hoặc bán.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <!-- Bảng giá & chính sách -->
 <form class="panel" th:action="@{/admin/policy}" method="post">
   <h2>⚙ Giá thuê, Đặt cọc và Tài khoản chuyển khoản</h2>

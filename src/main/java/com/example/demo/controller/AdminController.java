@@ -43,11 +43,27 @@ public class AdminController {
   var stats=reports.report(from,to);
   var accessoryStats=reports.accessoryReport(stats);
   m.addAttribute("stats",stats);m.addAttribute("accessoryStats",accessoryStats);
+  var rentalCountByProduct=new HashMap<Long,Integer>();
+  rentalLines.findAll().forEach(line -> {
+   var status=line.getRentalOrder().getStatus();
+   if(!Set.of("Chờ thanh toán","Đã hủy").contains(status))
+    rentalCountByProduct.merge(line.getProduct().getId(),1,Integer::sum);
+  });
+  var soldCountByProduct=new HashMap<Long,Integer>();
+  saleInvoices.findAll().forEach(sale -> {
+   if(sale.getPaidAt()!=null || sale.getStatus()==null)
+    soldCountByProduct.merge(sale.getProduct().getId(),1,Integer::sum);
+  });
+  var productSalesStats=allProducts.stream().map(p -> new ProductSalesStat(p,
+   rentalCountByProduct.getOrDefault(p.getId(),0),soldCountByProduct.getOrDefault(p.getId(),0)))
+   .filter(s -> s.rented()>0 || s.sold()>0).toList();
+  m.addAttribute("productSalesStats",productSalesStats);
   m.addAttribute("from",from);m.addAttribute("to",to);m.addAttribute("products",allProducts);
   m.addAttribute("policy",policy);m.addAttribute("promotions",promotions.findAll());
   m.addAttribute("penalties",penalties.findAll());return "admin";
  }
  private long sum(List<MoneyEntry> list,String kind){return list.stream().filter(e->kind.equals(e.getKind())).mapToLong(MoneyEntry::getAmount).sum();}
+ private record ProductSalesStat(Product product,int rented,int sold) {}
  @PostMapping("/policy") @Transactional String policy(@RequestParam int weekendPercent,@RequestParam int holidayPercent,@RequestParam int bookingPercent,
  @RequestParam int holdMinutes,@RequestParam long shippingEachWay,@RequestParam long lateHourly,
  @RequestParam long lateDaily,@RequestParam int accessoryLossAlertPercent,@RequestParam(required=false) Integer accessoryRestockTarget,@RequestParam(required=false) Integer retirementRentalThreshold,@RequestParam(required=false) Integer retirementWashThreshold,

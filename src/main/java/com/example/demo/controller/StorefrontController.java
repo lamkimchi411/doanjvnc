@@ -53,9 +53,14 @@ public class StorefrontController {
   var byId=availableOutfits.stream().collect(Collectors.toMap(Product::getId,p->p));
   var selected=Arrays.stream(Objects.toString(configuredIds,"").split(",")).filter(id->id.matches("\\d+"))
    .map(Long::valueOf).map(byId::get).filter(Objects::nonNull).distinct().toList();
-  if(!selected.isEmpty())return new ArrayList<>(selected.stream().collect(Collectors.toMap(
-   this::suggestionName,p->p,(first,duplicate)->first,LinkedHashMap::new)).values()).stream().limit(3).toList();
   var unique=uniqueCollectionProducts(availableOutfits.stream());
+  var configured=selected.stream().collect(Collectors.toMap(
+   this::suggestionName,p->p,(first,duplicate)->first,LinkedHashMap::new));
+  if(!configured.isEmpty()){
+   unique.stream().filter(p->!configured.containsKey(suggestionName(p))).limit(3-configured.size())
+    .forEach(p->configured.put(suggestionName(p),p));
+   return configured.values().stream().limit(3).toList();
+  }
   var fallback=unique.stream().skip(fallbackOffset).limit(3).toList();
   return fallback.isEmpty()?unique.stream().limit(3).toList():fallback;
  }
